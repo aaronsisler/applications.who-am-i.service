@@ -4,11 +4,60 @@
 |--------|--------------------------------------------------------------------------------|-----------------------------------------|
 | JDK    | Amazon Corretto 25 ([ADR 0020](./docs/adr/0020-amazon-corretto-as-the-jdk.md)) | `sdk install java 25.0.5-amzn` (SDKMAN) |
 | Maven  | As required by the Maven Enforcer rule in the parent `pom.xml`                 | `sdk install maven`                     |
-| Podman | Any recent version, for Testcontainers in local runs and tests                 | See the Podman docs for your OS         |
+| Podman | Any recent version, for the local database and for Testcontainers in tests     | See the Podman docs for your OS         |
 
 There is no Maven Wrapper. The build checks the Maven and Java versions with the Maven Enforcer
 plugin and fails early with a clear message if either is too old. Use the current Corretto 25
 patch release; `sdk list java | grep amzn` shows the available versions.
+
+## Running locally
+
+The `local` profile expects Postgres 18 on `localhost:5432`, defined in `compose.local.yaml`.
+The credentials there match `application-local.yaml`. Flyway creates the `auth` schema and runs
+the migrations when the application starts.
+
+|                              Command                               |                      What it does                       |
+|--------------------------------------------------------------------|---------------------------------------------------------|
+| `podman compose -f compose.local.yaml up -d`                       | Starts Postgres in the background                       |
+| `mvn -pl service spring-boot:run -Dspring-boot.run.profiles=local` | Runs the application with the `local` profile           |
+| `podman compose -f compose.local.yaml down`                        | Stops Postgres and keeps its data                       |
+| `podman compose -f compose.local.yaml down -v`                     | Stops Postgres and deletes its data, for a fresh schema |
+
+### Connecting to the database (DBeaver, psql)
+
+`database/pg_service.conf` holds the connection details under the service name `who-am-i--local`,
+so no client needs host, port, database or user typed in.
+
+1. **Once per machine,** link the file to where clients look for it:
+
+   ```shell
+   ln -s "$(pwd)/database/pg_service.conf" ~/.pg_service.conf
+   ```
+
+   Use the symlink rather than the `PGSERVICEFILE` variable: DBeaver started from the Dock or
+   Finder does not see variables set in your shell profile. If you already have a
+   `~/.pg_service.conf`, copy the `[who-am-i--local]` section into it instead.
+
+2. **In DBeaver,** choose **Database → New Database Connection → PostgreSQL**, set
+   **Connect by** to **URL**, and paste:
+
+   ```text
+   jdbc:postgresql://?service=who-am-i--local
+   ```
+
+   Enter `auth_app_user` as the username (a blank one would override the service file), enter
+   the password from `compose.local.yaml`, tick **Save password**, and name the connection.
+
+3. **In psql:** `psql service=who-am-i--local`. To skip the password prompt, add this line to
+   `~/.pgpass` and run `chmod 600 ~/.pgpass`:
+
+   ```text
+   localhost:5432:auth:auth_app_user:CHANGE_ME
+   ```
+
+The name after `service=` is the section header in `pg_service.conf`. Names follow
+`<service>--<flavor>`: the part after `--` says which environment it connects to, such as
+`who-am-i--local` or `who-am-i--test`. To add another one, add a new section in that form.
 
 ## Code formatting
 

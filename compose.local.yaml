@@ -1,6 +1,7 @@
-# Local Postgres for the "local" profile: `podman compose up -d`
+# Local Postgres for the "local" profile: `podman compose -f compose.local.yaml up -d`
 # Credentials match service/src/main/resources/application-local.yaml.
-# POSTGRES_* only apply to an empty volume; `podman compose down -v` to start over.
+# POSTGRES_* only apply to an empty volume; `podman compose -f compose.local.yaml down -v` to start over.
+# Connecting with DBeaver or psql: see "Running locally" in CONTRIBUTING.md.
 services:
   postgres:
     image: docker.io/library/postgres:18
