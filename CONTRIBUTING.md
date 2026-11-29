@@ -1,34 +1,76 @@
 ## Prerequisites
 
-|  Tool  |                                    Version                                     |                 Install                 |
-|--------|--------------------------------------------------------------------------------|-----------------------------------------|
-| JDK    | Amazon Corretto 25 ([ADR 0020](./docs/adr/0020-amazon-corretto-as-the-jdk.md)) | `sdk install java 25.0.5-amzn` (SDKMAN) |
-| Maven  | As required by the Maven Enforcer rule in the parent `pom.xml`                 | `sdk install maven`                     |
-| Podman | Any recent version, for the local database and for Testcontainers in tests     | See the Podman docs for your OS         |
+|      Tool       |                                    Version                                     |                  Install                   |
+|-----------------|--------------------------------------------------------------------------------|--------------------------------------------|
+| JDK             | Amazon Corretto 25 ([ADR 0020](./docs/adr/0020-amazon-corretto-as-the-jdk.md)) | `sdk install java 25.0.5-amzn` (SDKMAN)    |
+| Maven           | As required by the Maven Enforcer rule in the parent `pom.xml`                 | `sdk install maven`                        |
+| Podman          | Any recent version, with Docker compatibility enabled (see below)              | See the Podman docs for your OS            |
+| psql (optional) | Any recent version                                                             | `brew install libpq` (macOS)               |
+| DBeaver (opt.)  | Any recent version                                                             | [dbeaver.io](https://dbeaver.io/download/) |
 
 There is no Maven Wrapper. The build checks the Maven and Java versions with the Maven Enforcer
 plugin and fails early with a clear message if either is too old. Use the current Corretto 25
 patch release; `sdk list java | grep amzn` shows the available versions.
 
+### Podman and Testcontainers
+
+Tests and `TestApplication` start Postgres with Testcontainers, which looks for Docker's standard
+socket. On macOS, let Podman answer there, once per machine:
+
+```shell
+sudo "$(brew --prefix)/opt/podman/bin/podman-mac-helper" install
+podman machine stop
+podman machine set --rootful
+podman machine start
+```
+
+`ls -l /var/run/docker.sock` should then point to Podman's socket. No `DOCKER_HOST` variable is
+needed, so this works from the terminal and from IntelliJ alike.
+
 ## Running locally
+
+There are two ways to run the application, depending on whether you want to keep the data.
+
+|                   |          Disposable database           |          Persistent database           |
+|-------------------|----------------------------------------|----------------------------------------|
+| Entry point       | `TestApplication` (test sources)       | `Application` with the `local` profile |
+| Postgres          | Started by Testcontainers, random port | `compose.local.yaml`, `localhost:5432` |
+| Data after a stop | Gone                                   | Kept in a Podman volume                |
+| Database tools    | Not practical (port changes every run) | Yes, see below                         |
+
+### Disposable database
+
+Run `TestApplication` from IntelliJ (the green arrow on `main`), or:
+
+```shell
+mvn --projects service spring-boot:test-run
+```
+
+### Persistent database
 
 The `local` profile expects Postgres 18 on `localhost:5432`, defined in `compose.local.yaml`.
 The credentials there match `application-local.yaml`. Flyway creates the `auth` schema and runs
 the migrations when the application starts.
 
-|                              Command                               |                      What it does                       |
-|--------------------------------------------------------------------|---------------------------------------------------------|
-| `podman compose -f compose.local.yaml up -d`                       | Starts Postgres in the background                       |
-| `mvn -pl service spring-boot:run -Dspring-boot.run.profiles=local` | Runs the application with the `local` profile           |
-| `podman compose -f compose.local.yaml down`                        | Stops Postgres and keeps its data                       |
-| `podman compose -f compose.local.yaml down -v`                     | Stops Postgres and deletes its data, for a fresh schema |
+|                                  Command                                  |                      What it does                       |
+|---------------------------------------------------------------------------|---------------------------------------------------------|
+| `podman compose --file compose.local.yaml up --detach`                    | Starts Postgres in the background                       |
+| `mvn --projects service spring-boot:run -Dspring-boot.run.profiles=local` | Runs the application with the `local` profile           |
+| `podman compose --file compose.local.yaml down`                           | Stops Postgres and keeps its data                       |
+| `podman compose --file compose.local.yaml down --volumes`                 | Stops Postgres and deletes its data, for a fresh schema |
 
 ### Connecting to the database (DBeaver, psql)
 
-`database/pg_service.conf` holds the connection details under the service name `who-am-i--local`,
-so no client needs host, port, database or user typed in.
+Connection details live in two places, the standard Postgres split:
 
-1. **Once per machine,** link the file to where clients look for it:
+|            File            |                 Holds                  |           Where           |
+|----------------------------|----------------------------------------|---------------------------|
+| `database/pg_service.conf` | Host, port, database and user per name | This repo, shared         |
+| `~/.pgpass`                | Passwords                              | Your home folder, private |
+
+Never put passwords in `pg_service.conf`; deployed credentials live in Vault.
+
+1. **Link the service file, once per machine** (from the repo root):
 
    ```shell
    ln -s "$(pwd)/database/pg_service.conf" ~/.pg_service.conf
@@ -36,28 +78,48 @@ so no client needs host, port, database or user typed in.
 
    Use the symlink rather than the `PGSERVICEFILE` variable: DBeaver started from the Dock or
    Finder does not see variables set in your shell profile. If you already have a
-   `~/.pg_service.conf`, copy the `[who-am-i--local]` section into it instead.
+   `~/.pg_service.conf`, copy the sections from this repo's file into it instead.
 
-2. **In DBeaver,** choose **Database → New Database Connection → PostgreSQL**, set
-   **Connect by** to **URL**, and paste:
-
-   ```text
-   jdbc:postgresql://?service=who-am-i--local
-   ```
-
-   Enter `auth_app_user` as the username (a blank one would override the service file), enter
-   the password from `compose.local.yaml`, tick **Save password**, and name the connection.
-
-3. **In psql:** `psql service=who-am-i--local`. To skip the password prompt, add this line to
-   `~/.pgpass` and run `chmod 600 ~/.pgpass`:
+2. **Add the password to `~/.pgpass`, once per machine.** The format is
+   `host:port:database:user:password`; the local password is in `compose.local.yaml`:
 
    ```text
    localhost:5432:auth:auth_app_user:CHANGE_ME
    ```
 
+   Then restrict the file, or Postgres clients ignore it:
+
+   ```shell
+   chmod 600 ~/.pgpass
+   ```
+3. **Add the connection to DBeaver, once per machine:**
+
+   ```shell
+   database/dbeaver-create-connection.sh
+   ```
+
+   The script reads the service from `pg_service.conf` and creates a saved DBeaver connection
+   that takes its password from `~/.pgpass`. Pass a service name to add another one
+   (`database/dbeaver-create-connection.sh who-am-i--test`), or `--list` to see them all. Running
+   it twice for the same service adds a duplicate.
+
+4. **In psql:** `psql service=who-am-i--local`.
+
 The name after `service=` is the section header in `pg_service.conf`. Names follow
 `<service>--<flavor>`: the part after `--` says which environment it connects to, such as
-`who-am-i--local` or `who-am-i--test`. To add another one, add a new section in that form.
+`who-am-i--local` or `who-am-i--test`. To add another one, add a new section in that form, add
+its password to your `~/.pgpass`, and run the script with its name.
+
+## Tests
+
+Every test is a Cucumber scenario ([ADR 0004](./docs/adr/0004-cucumber-for-all-tests.md)). Each
+suite is a `@Suite` class next to its step definitions, selecting its feature folder and its
+Spring context with annotations.
+
+|   Command    |                             What it runs                             |
+|--------------|----------------------------------------------------------------------|
+| `mvn test`   | Suites ending in `Test`: fast, no containers                         |
+| `mvn verify` | Also suites ending in `IT`, which start the application and Postgres |
 
 ## Code formatting
 
@@ -105,6 +167,12 @@ where needed.
 
 After a save, Spotless takes a moment while Maven runs; the file then reloads formatted.
 
+If saving fails with "No plugin found for prefix 'spotless'", check the project tree: test
+sources must show as `[who-am-i-service]`, not `[who-am-i-service.test]`. IntelliJ splits a
+module when main and test code compile with different settings, and Spotless Applier then runs
+Maven in the wrong folder. Keep the compiler configuration the same for both, then reload the
+Maven projects.
+
 ### Commands
 
 |       Command        |                                      What it does                                      |
@@ -118,8 +186,9 @@ If the build fails on formatting, run `mvn spotless:apply`, review the diff, and
 
 We use [GitHub Flow](https://docs.github.com/en/get-started/using-github/github-flow): branch
 from `main`, open a pull request, and merge when the checks pass. **Every merge to `main` is a
-release.** The release workflow works out the next version, builds and tests it, tags the commit
-`vX.Y.Z`, publishes a GitHub Release, and deploys.
+release** ([ADR 0016](./docs/adr/0016-versioning-and-releases.md)). The release workflow works
+out the next version, builds and tests it, tags the commit `vX.Y.Z`, publishes a GitHub Release,
+and deploys.
 
 ### How the version is chosen
 
@@ -146,8 +215,9 @@ Use `#major` only when we deliberately declare 1.0 or later make a breaking chan
 - **Merge with "Squash and merge".** The squash commit's message is the PR title, which is where
   the workflow looks for `#minor` and `#major`. Rebase merging is turned off because it would
   lose the PR title.
-- **Release notes live in [GitHub Releases](https://github.com/<owner>/<repo>/releases)**, not in
-  `CHANGELOG.md`, which is kept only for history before v0.5.0.
+- **Release notes live in
+  [GitHub Releases](https://github.com/aaronsisler/applications.who-am-i.service/releases)**,
+  not in `CHANGELOG.md`, which is kept only for history before v0.5.0.
 
 ## Architecture decisions
 
