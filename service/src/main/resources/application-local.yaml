@@ -1,15 +1,11 @@
 application:
   persistence:
-    hostname: localhost
-    password: CHANGE_ME
-    username: auth_app_user
+    hostname: "localhost"
+    password: "CHANGE_ME"
+    username: "auth_app_user"
 
 logging:
   level:
-    root: INFO
+    root: "INFO"
   org:
-    springframework: INFO
-
-spring:
-  main:
-    banner-mode: log
+    springframework: "INFO"
