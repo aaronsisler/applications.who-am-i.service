@@ -7,5 +7,4 @@ application:
 logging:
   level:
     root: "INFO"
-  org:
-    springframework: "INFO"
+    org.springframework: "INFO"

@@ -192,7 +192,7 @@
       <scope>test</scope>
     </dependency>
 
-    <!-- Used for Docker container during Acceptance tests -->
+    <!-- Postgres in a container for the *IntTest suites -->
     <!-- Version: Spring Parent -->
     <dependency>
       <groupId>org.testcontainers</groupId>
@@ -304,6 +304,24 @@
         <artifactId>maven-surefire-plugin</artifactId>
         <configuration>
           <argLine>-javaagent:${org.mockito:mockito-core:jar} -Xshare:off</argLine>
+          <!-- *IntTest also matches Surefire's default *Test pattern; those suites belong to Failsafe -->
+          <excludes>
+            <exclude>**/*IntTest.java</exclude>
+          </excludes>
+        </configuration>
+      </plugin>
+
+      <!-- Runs the *IntTest suites, which start the full application and Postgres, in mvn verify
+           (see ADR 0004). Replaces Failsafe's default *IT pattern. Same Mockito agent as Surefire. -->
+      <!-- Version: Spring Parent -->
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-failsafe-plugin</artifactId>
+        <configuration>
+          <argLine>-javaagent:${org.mockito:mockito-core:jar} -Xshare:off</argLine>
+          <includes>
+            <include>**/*IntTest.java</include>
+          </includes>
         </configuration>
       </plugin>
 
@@ -314,7 +332,8 @@
         <groupId>org.openapitools</groupId>
         <artifactId>openapi-generator-maven-plugin</artifactId>
         <executions>
-          <!-- Test-only: Actuator is implemented by Spring, so its models never go into the jar -->
+          <!-- Test-only: Actuator is implemented by Spring; OperationsIntTest reads its responses
+               into these models, which never go into the jar -->
           <execution>
             <id>${actuator-interface.execution-id}</id>
             <goals>

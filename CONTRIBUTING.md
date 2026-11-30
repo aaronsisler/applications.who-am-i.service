@@ -14,7 +14,7 @@ patch release; `sdk list java | grep amzn` shows the available versions.
 
 ### Podman and Testcontainers
 
-Tests and `TestApplication` start Postgres with Testcontainers, which looks for Docker's standard
+The `IntTest` suites start Postgres with Testcontainers, which looks for Docker's standard
 socket. On macOS, let Podman answer there, once per machine:
 
 ```shell
@@ -29,24 +29,8 @@ needed, so this works from the terminal and from IntelliJ alike.
 
 ## Running locally
 
-There are two ways to run the application, depending on whether you want to keep the data.
-
-|                   |          Disposable database           |          Persistent database           |
-|-------------------|----------------------------------------|----------------------------------------|
-| Entry point       | `TestApplication` (test sources)       | `Application` with the `local` profile |
-| Postgres          | Started by Testcontainers, random port | `compose.local.yaml`, `localhost:5432` |
-| Data after a stop | Gone                                   | Kept in a Podman volume                |
-| Database tools    | Not practical (port changes every run) | Yes, see below                         |
-
-### Disposable database
-
-Run `TestApplication` from IntelliJ (the green arrow on `main`), or:
-
-```shell
-mvn --projects service spring-boot:test-run
-```
-
-### Persistent database
+The application runs against Postgres from `compose.local.yaml`, so the data survives restarts
+and database tools can connect to it.
 
 The `local` profile expects Postgres 18 on `localhost:5432`, defined in `compose.local.yaml`.
 The credentials there match `application-local.yaml`. Flyway creates the `auth` schema and runs
@@ -58,6 +42,9 @@ the migrations when the application starts.
 | `mvn --projects service spring-boot:run -Dspring-boot.run.profiles=local` | Runs the application with the `local` profile           |
 | `podman compose --file compose.local.yaml down`                           | Stops Postgres and keeps its data                       |
 | `podman compose --file compose.local.yaml down --volumes`                 | Stops Postgres and deletes its data, for a fresh schema |
+
+Once it is running, Swagger UI is at <http://localhost:8080/swagger>, and Actuator answers at
+`/actuator/health` and `/actuator/info`.
 
 ### Connecting to the database (DBeaver, psql)
 
@@ -116,10 +103,10 @@ Every test is a Cucumber scenario ([ADR 0004](./docs/adr/0004-cucumber-for-all-t
 suite is a `@Suite` class next to its step definitions, selecting its feature folder and its
 Spring context with annotations.
 
-|   Command    |                             What it runs                             |
-|--------------|----------------------------------------------------------------------|
-| `mvn test`   | Suites ending in `Test`: fast, no containers                         |
-| `mvn verify` | Also suites ending in `IT`, which start the application and Postgres |
+|   Command    |                               What it runs                                |
+|--------------|---------------------------------------------------------------------------|
+| `mvn test`   | Suites ending in `Test`: fast, no containers                              |
+| `mvn verify` | Also suites ending in `IntTest`, which start the application and Postgres |
 
 ## Code formatting
 

@@ -3,6 +3,7 @@
 - **Status:** Accepted
 - **Date:** 2026-11-03
 - **Amended:** 2026-11-21 (how suites and their Spring contexts are organized)
+- **Amended:** 2026-11-29 (integration suites end in `IntTest` instead of `IT`)
 
 ## Context
 
@@ -31,7 +32,9 @@ are written for non-technical readers, using `Rule:` to group scenarios under pl
   | `ArchitectureCucumberConfiguration` | The Spring context the steps run in |
 
 - Suites without Docker end in `Test` and run in Surefire (`mvn test`). Suites that need the full
-  application and Postgres end in `IT` and run in Failsafe (`mvn verify`).
+  application and Postgres end in `IntTest` and run in Failsafe (`mvn verify`). `IntTest` says what
+  the suite is where Failsafe's default `IT` is easy to misread; Surefire excludes `*IntTest`, which
+  its own `*Test` pattern would otherwise match.
 
 - Settings shared by every suite (report naming, output) live in
   `src/test/resources/junit-platform.properties`.

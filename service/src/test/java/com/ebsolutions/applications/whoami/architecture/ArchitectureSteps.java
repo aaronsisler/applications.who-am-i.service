@@ -15,15 +15,6 @@ import org.springframework.validation.annotation.Validated;
  */
 public class ArchitectureSteps {
   private static final String ROOT = "com.ebsolutions.applications.whoami";
-  private static final String[] TECHNOLOGY = {
-    "org.springframework..",
-    "jakarta..",
-    "java.sql..",
-    "javax.sql..",
-    "com.fasterxml.jackson..",
-    "tools.jackson.."
-  };
-
   private static JavaClasses classes;
 
   @Given("the production code of the application")
