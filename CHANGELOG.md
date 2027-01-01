@@ -1,49 +1,23 @@
 # Changelog
 
-All notable changes to this project will be documented in this file.
+> **Release notes are published as
+> [GitHub Releases](https://github.com/aaronsisler/applications.who-am-i.service/releases).**
+> Every merge to `main` is released automatically, and its release notes are generated from the
+> pull request title. See [Versioning and releases](./CONTRIBUTING.md#versioning-and-releases).
+>
+> This file only describes the baseline that later releases build on.
 
-The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
-and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this
+project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## Legend
+## [1.0.0]
 
-- `Added` for new features.
-- `Changed` for changes in existing functionality.
-- `Deprecated` for soon-to-be removed features.
-- `Removed` for now removed features.
-- `Fixed` for any bug fixes.
-- `Security` in case of vulnerabilities.
-
-## [0.5.0] App User: Create - Acceptance Tests
-
-### Added
-
-- Added acceptance tests for App User creation
-
-### Changed
-
-- Refactor integration tests to follow a structured approach closer to the overall project structure
-- Refactored the POM files to follow a more structured approach to plugin management and dependencies
-
-## [0.4.0] App User: Create - Integration Tests
-
-### Changed
-
-- Refactor integration tests to follow a more structured approach
-- Updating the test cases for user creation to ensure better coverage and reliability
-
-## [0.3.0] App User: Create
+The base application: it starts, connects to Postgres, and reports on itself. It has no business
+features yet.
 
 ### Added
 
-- Create User functionality
-- Negative tests for Create User
+- `GET /actuator/health` reports whether the application is up.
+- `GET /actuator/info` identifies the running build: artifact, version and build time.
+- Every other Actuator endpoint stays unexposed and answers 404.
 
-## [0.2.0] Base Repo
-
-### Added
-
-- Health Actuator
-- Info Actuator
-- Check Style
-- Integration test for health and info

@@ -1,0 +1,21 @@
+# .github/workflows/pull-request.yaml
+name: "Pull request"
+
+on:
+  pull_request:
+    branches: [ "main" ]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: "corretto"
+          java-version: "25"
+          cache: "maven"
+          # Show compiler errors and warnings on the PR's changed lines (off by default since v6.3.0)
+          problem-matcher: true
+      - name: "Build and test"
+        run: mvn --batch-mode --no-transfer-progress verify

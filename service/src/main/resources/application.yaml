@@ -1,39 +1,37 @@
 application:
+  cors:
+    allowed-origins: [ "http://localhost:3000","http://localhost:4200" ]
   persistence:
-    database: auth
+    database: "auth"
     port: 5432
-    schema: auth
+    schema: "auth"
 
 management:
   endpoints:
     web:
       exposure:
         include:
-          - health
-          - info
-  health:
-    enabled: true
+          - "health"
+          - "info"
   info:
     env:
       enabled: true
 
 spring:
   datasource:
-    driver-class-name: org.postgresql.Driver
-    platform: postgres
-    url: jdbc:postgresql://${application.persistence.hostname}:${application.persistence.port}/${application.persistence.database}?currentSchema=${application.persistence.schema}
-    username: ${application.persistence.username}
-    password: ${application.persistence.password}
+    driver-class-name: "org.postgresql.Driver"
+    url: "jdbc:postgresql://${application.persistence.hostname}:${application.persistence.port}/${application.persistence.database}?currentSchema=${application.persistence.schema}"
+    username: "${application.persistence.username}"
+    password: "${application.persistence.password}"
+  flyway:
+    # Flyway creates this schema if missing and keeps its history table in it
+    schemas: "${application.persistence.schema}"
   main:
-    banner-mode: off
-  mvc:
-    # Required for Spring MVC to throw NoHandlerFoundException for unmapped endpoints
-    # This is caught in the GlobalExceptionHandler as a 404 error
-    throw-exception-if-no-handler-found: true
+    banner-mode: "off"
   web:
     resources:
-      # Required for Spring MVC to throw NoHandlerFoundException for unmapped endpoints
-      # This is caught in the GlobalExceptionHandler as a 404 error
+      # No catch-all static resource handler, so unmapped URLs raise NoHandlerFoundException
+      # and GlobalProblemHandler answers with a 404 problem instead of an empty resource lookup
       add-mappings: false
 
 springdoc:
@@ -41,3 +39,9 @@ springdoc:
     enabled: true
   swagger-ui:
     enabled: true
+    # Short address for people: /swagger redirects to /swagger-ui/index.html
+    path: "/swagger"
+    # The contract is the promise to clients; the generated spec is for comparison
+    urls:
+      - name: "Service (generated from code)"
+        url: "/v3/api-docs"
