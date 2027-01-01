@@ -3,7 +3,7 @@ name: "Release"
 
 on:
   push:
-    branches: [ "main-xyz" ]
+    branches: [ "main" ]
 
 # One release at a time, so two quick merges can't compute the same version
 concurrency:
@@ -54,5 +54,4 @@ jobs:
           git push origin "$VERSION"
           gh release create "$VERSION" --generate-notes
 
-      - name: "Deploy"
-        run: echo "Your existing deployment step, using service/target/*.jar"
+      # No deploy step yet: releases stop at the tag and the GitHub Release (ADR 0016)

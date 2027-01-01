@@ -174,8 +174,8 @@ If the build fails on formatting, run `mvn spotless:apply`, review the diff, and
 We use [GitHub Flow](https://docs.github.com/en/get-started/using-github/github-flow): branch
 from `main`, open a pull request, and merge when the checks pass. **Every merge to `main` is a
 release** ([ADR 0016](./docs/adr/0016-versioning-and-releases.md)). The release workflow works
-out the next version, builds and tests it, tags the commit `vX.Y.Z`, publishes a GitHub Release,
-and deploys.
+out the next version, builds and tests it, tags the commit `vX.Y.Z` and publishes a GitHub
+Release. Nothing is deployed yet.
 
 ### How the version is chosen
 
@@ -204,7 +204,7 @@ Use `#major` only when we deliberately declare 1.0 or later make a breaking chan
   lose the PR title.
 - **Release notes live in
   [GitHub Releases](https://github.com/aaronsisler/applications.who-am-i.service/releases)**,
-  not in `CHANGELOG.md`, which is kept only for history before v0.5.0.
+  not in `CHANGELOG.md`, which only describes the 1.0.0 baseline.
 
 ## Architecture decisions
 
