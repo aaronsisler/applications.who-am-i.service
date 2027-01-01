@@ -1,38 +1,27 @@
 package com.ebsolutions.applications.whoami.operations;
 
-import io.cucumber.java.Before;
 import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
-import java.net.http.HttpClient;
+import lombok.RequiredArgsConstructor;
 import org.jspecify.annotations.Nullable;
-import org.springframework.boot.test.web.server.LocalServerPort;
-import org.springframework.http.client.JdkClientHttpRequestFactory;
 import org.springframework.test.web.servlet.client.RestTestClient;
 import org.springframework.test.web.servlet.client.RestTestClient.ResponseSpec;
 
 /**
  * Sends requests to the running application over real HTTP and keeps the last response for the
- * steps that check it. Redirects are not followed, so scenarios can assert on them.
+ * steps that check it. The client uses the JDK HttpClient, which does not follow redirects, so
+ * scenarios can assert on them. Cucumber creates this class per scenario, so nothing needs
+ * resetting.
  */
+@RequiredArgsConstructor
 public class HttpSteps {
 
-  @LocalServerPort private int port;
-
-  private @Nullable RestTestClient client;
+  private final RestTestClient client;
   private @Nullable ResponseSpec response;
-
-  @Before
-  public void reset() {
-    client =
-        RestTestClient.bindToServer(new JdkClientHttpRequestFactory(HttpClient.newHttpClient()))
-            .baseUrl("http://localhost:" + port)
-            .build();
-    response = null;
-  }
 
   @When("a client requests {string}")
   public void aClientRequests(String path) {
-    response = client().get().uri(path).exchange();
+    response = client.get().uri(path).exchange();
   }
 
   @Then("the response status is {int}")
@@ -50,12 +39,5 @@ public class HttpSteps {
       throw new IllegalStateException("No request has been sent in this scenario");
     }
     return response;
-  }
-
-  private RestTestClient client() {
-    if (client == null) {
-      throw new IllegalStateException("The HTTP client is set up before each scenario");
-    }
-    return client;
   }
 }

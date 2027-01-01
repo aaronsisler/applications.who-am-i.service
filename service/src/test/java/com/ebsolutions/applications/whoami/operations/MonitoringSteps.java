@@ -5,15 +5,13 @@ import static org.assertj.core.api.Assertions.assertThat;
 import com.ebsolutions.applications.whoami.actuator.model.Health;
 import com.ebsolutions.applications.whoami.actuator.model.Info;
 import io.cucumber.java.en.Then;
+import lombok.RequiredArgsConstructor;
 
 /** Reads actuator responses into the models generated from contracts/inbound/actuator.yaml. */
+@RequiredArgsConstructor
 public class MonitoringSteps {
 
   private final HttpSteps http;
-
-  public MonitoringSteps(HttpSteps http) {
-    this.http = http;
-  }
 
   @Then("the application reports its health as {string}")
   public void theApplicationReportsItsHealthAs(String status) {

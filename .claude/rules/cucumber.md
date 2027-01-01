@@ -12,7 +12,10 @@ paths:
   case mocked; use cases against in-memory fakes, asserting state; storage contracts against both
   fake and Postgres; wiring and `@e2e` scenarios on the full application (ADR 0003).
 - Fakes live in test sources and are never Spring components (ADR 0003).
-- Steps with state reset it in a `@Before` hook (ADR 0004).
+- Each suite class is also its Spring context: `@CucumberContextConfiguration` plus the context
+  annotations, `@SpringBootTestWithPersistence` for the full application (ADR 0004).
+- Step classes are created per scenario. State that outlives one (Spring beans such as fakes or the
+  `TestClock`, static fields) is reset in a `@Before` hook (ADR 0004).
 - Control time with the `TestClock` ("Given the time is ..."), never `Instant.now()` (ADR 0010).
 - Wiring scenarios verify through the tables, not by reading back over HTTP (ADR 0003).
 
