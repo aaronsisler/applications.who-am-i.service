@@ -290,6 +290,11 @@
                 <!-- This is providing the build info for the actuator/info endpoint -->
                 <goal>build-info</goal>
               </goals>
+              <configuration>
+                <!-- build.time defaults to project.build.outputTimestamp, which Maven's super POM
+                     fixes at 1980-02-01 for reproducible jars; report when the build actually ran -->
+                <time>${maven.build.timestamp}</time>
+              </configuration>
             </execution>
           </executions>
         </plugin>
