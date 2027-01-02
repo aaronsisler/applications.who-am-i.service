@@ -20,9 +20,13 @@ management:
 spring:
   datasource:
     driver-class-name: "org.postgresql.Driver"
-    url: "jdbc:postgresql://${application.persistence.hostname}:${application.persistence.port}/${application.persistence.database}?currentSchema=${application.persistence.schema}"
+    url: "jdbc:postgresql://${application.persistence.hostname}:${application.persistence.port}/${application.persistence.database}"
     username: "${application.persistence.username}"
     password: "${application.persistence.password}"
+    hikari:
+      # Set on every connection rather than in the URL, so it also applies when tests replace
+      # the URL with Testcontainers' (@ServiceConnection); SQL then needs no schema prefix
+      schema: "${application.persistence.schema}"
   flyway:
     # Flyway creates this schema if missing and keeps its history table in it
     schemas: "${application.persistence.schema}"
@@ -43,5 +47,7 @@ springdoc:
     path: "/swagger"
     # The contract is the promise to clients; the generated spec is for comparison
     urls:
+      - name: "App users (contract)"
+        url: "/contracts/inbound/app-user.yaml"
       - name: "Service (generated from code)"
         url: "/v3/api-docs"
