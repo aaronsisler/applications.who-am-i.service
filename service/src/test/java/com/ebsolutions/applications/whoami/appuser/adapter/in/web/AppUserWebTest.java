@@ -15,7 +15,7 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 
 /**
  * The web adapter in a web slice, with both use cases mocked: for an inbound adapter, the call it
- * makes is the behaviour (ADR 0003). The slice also loads every controller advice, so the module's
+ * makes is the behavior (ADR 0003). The slice also loads every controller advice, so the module's
  * problem handler and the global one are both in play.
  *
  * <p>In the controller's package because the controller and its mapper are package-private.

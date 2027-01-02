@@ -1,5 +1,5 @@
-Feature: How the code is organised
-  Business rules sit at the centre and technical details depend inwards, in every module.
+Feature: How the code is organized
+  Business rules sit at the center and technical details depend inwards, in every module.
 
   Background:
     Given the production code of the application
