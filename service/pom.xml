@@ -22,9 +22,11 @@
          so they need no execution of their own -->
     <inbound-contracts.path>${project.basedir}/src/main/resources/contracts/inbound</inbound-contracts.path>
     <inbound-actuator-contract.path>${inbound-contracts.path}/actuator.yaml</inbound-actuator-contract.path>
+    <inbound-app-user-contract.path>${inbound-contracts.path}/app-user.yaml</inbound-app-user-contract.path>
 
     <!-- Execution IDs of the OpenAPI Generator plugin -->
     <actuator-interface.execution-id>actuator-interface-id</actuator-interface.execution-id>
+    <app-user-interface.execution-id>app-user-interface-id</app-user-interface.execution-id>
 
     <!-- Versions: Dependencies: Service -->
     <java-uuid-generator.version>5.2.0</java-uuid-generator.version>
@@ -347,6 +349,19 @@
               <!-- Spring implements these endpoints; tests only need the models -->
               <generateApis>false</generateApis>
               <modelPackage>${generated-base.package}.actuator.model</modelPackage>
+            </configuration>
+          </execution>
+          <!-- The app-user API: AppUserController implements the generated interface (ADR 0021) -->
+          <execution>
+            <id>${app-user-interface.execution-id}</id>
+            <goals>
+              <goal>generate</goal>
+            </goals>
+            <configuration>
+              <inputSpec>${inbound-app-user-contract.path}</inputSpec>
+              <output>${project.build.directory}/generated-sources/openapi-app-user</output>
+              <apiPackage>${generated-base.package}.appuser.adapter.in.web.generated.api</apiPackage>
+              <modelPackage>${generated-base.package}.appuser.adapter.in.web.generated.model</modelPackage>
             </configuration>
           </execution>
         </executions>

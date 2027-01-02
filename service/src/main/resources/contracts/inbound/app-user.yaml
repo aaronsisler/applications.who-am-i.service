@@ -1,0 +1,106 @@
+openapi: 3.0.3
+info:
+  title: "App users"
+  description: >
+    The people who use the application. An app user is identified by its id and by its email
+    address, which is unique regardless of letter case and always returned in lowercase.
+  version: "1.0.0"
+tags:
+  - name: App users
+paths:
+  /app-users:
+    post:
+      tags: [ App users ]
+      operationId: createAppUser
+      summary: "Create an app user"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateAppUserRequest'
+      responses:
+        "201":
+          description: "The app user was created"
+          headers:
+            Location:
+              description: "Where the new app user can be retrieved"
+              schema:
+                type: string
+                format: uri
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AppUserResponse'
+        "400":
+          $ref: 'common/problems.yaml#/components/responses/InvalidRequest'
+        "409":
+          description: >
+            Another app user already has this email address (code `EMAIL_ADDRESS_TAKEN`).
+            Addresses that differ only in letter case count as the same.
+          content:
+            application/problem+json:
+              schema:
+                $ref: 'common/problems.yaml#/components/schemas/Problem'
+  /app-users/{id}:
+    get:
+      tags: [ App users ]
+      operationId: getAppUser
+      summary: "Retrieve an app user by its id"
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: "The app user"
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AppUserResponse'
+        "400":
+          $ref: 'common/problems.yaml#/components/responses/InvalidRequest'
+        "404":
+          $ref: 'common/problems.yaml#/components/responses/NotFound'
+components:
+  schemas:
+    CreateAppUserRequest:
+      type: object
+      required: [ emailAddress, firstName, lastName ]
+      properties:
+        emailAddress:
+          type: string
+          format: email
+          minLength: 1
+          maxLength: 100
+          description: "Stored and returned in lowercase"
+          example: "johnny.appleseed@example.com"
+        firstName:
+          type: string
+          minLength: 1
+          maxLength: 45
+          example: "Johnny"
+        lastName:
+          type: string
+          minLength: 1
+          maxLength: 45
+          example: "Appleseed"
+    AppUserResponse:
+      allOf:
+        - $ref: 'common/resources.yaml#/components/schemas/AuditedResource'
+        - type: object
+          required: [ emailAddress, firstName, lastName ]
+          properties:
+            emailAddress:
+              type: string
+              format: email
+              example: "johnny.appleseed@example.com"
+            firstName:
+              type: string
+              example: "Johnny"
+            lastName:
+              type: string
+              example: "Appleseed"

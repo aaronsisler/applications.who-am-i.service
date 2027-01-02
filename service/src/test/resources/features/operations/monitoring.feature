@@ -1,7 +1,5 @@
 Feature: Monitoring the running application
-  Deployment tooling and operators check that the service is up and which
-  build is running, without reading its logs. Only these two endpoints are
-  exposed; everything else Actuator offers stays switched off.
+  Operators check that the service is up and which build is running; nothing else is exposed.
 
   Scenario: The health of the application can be checked
     When a client requests "/actuator/health"
