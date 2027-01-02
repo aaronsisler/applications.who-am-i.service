@@ -68,7 +68,7 @@ are written for non-technical readers, using `Rule:` to group scenarios under pl
 
 ## Alternatives considered
 
-- **Gherkin only for business-facing behavior, JUnit for the rest:** less indirection for
+- **Gherkin only for business-facing behaviour, JUnit for the rest:** less indirection for
   technical tests, but two styles and no readable record of the domain rules.
 - **A separate `*CucumberConfiguration` class per suite for the Spring context:** keeps the suite
   class to one job, but IntelliJ treats any class carrying `@SpringBootTest` as a JUnit test class

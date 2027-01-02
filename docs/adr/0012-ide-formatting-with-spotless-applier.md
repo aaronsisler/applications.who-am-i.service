@@ -29,7 +29,7 @@ google-java-format, which makes the import order flip back and forth.
 | Run code cleanup | Off                                                                       |
 
 - **`.editorconfig`** holds the editor rules shared by every IDE, plus IntelliJ-specific keys that
-  make IntelliJ's own behavior match the formatters:
+  make IntelliJ's own behaviour match the formatters:
 
 ```ini
 [*.java]

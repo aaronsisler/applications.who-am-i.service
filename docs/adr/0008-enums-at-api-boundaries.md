@@ -28,7 +28,7 @@ Clients that deserialize into a closed enum fail on a value they don't know.
 ## Consequences
 
 - New response values can be introduced without coordinated client releases.
-- Clients must implement fallback behavior for unknown values.
+- Clients must implement fallback behaviour for unknown values.
 - Generated clients we write ourselves should use OpenAPI Generator's `enumUnknownDefaultCase=true`.
 
 ## Alternatives considered

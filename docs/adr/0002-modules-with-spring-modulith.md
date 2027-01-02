@@ -6,7 +6,7 @@
 
 ## Context
 
-Organizing code by technical layer (`controllers/`, `services/`, `repositories/`) spreads every
+Organising code by technical layer (`controllers/`, `services/`, `repositories/`) spreads every
 feature across the codebase and lets any class use any other. We want features that are cohesive
 and whose boundaries are checked automatically, without the cost of separate services.
 

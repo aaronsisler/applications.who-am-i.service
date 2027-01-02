@@ -14,7 +14,7 @@ proves it works.
 |              Seam              |                                                 Proven by                                                  |
 |--------------------------------|------------------------------------------------------------------------------------------------------------|
 | Domain rules                   | Domain scenarios, no Spring, no fakes                                                                      |
-| Inbound adapter → inbound port | Web slice (`@WebMvcTest`) with the use case mocked; the interaction *is* the behavior                      |
+| Inbound adapter → inbound port | Web slice (`@WebMvcTest`) with the use case mocked; the interaction *is* the behaviour                     |
 | Use case → outbound port       | Acceptance scenarios against in-memory fakes, asserting on **state**, not on calls                         |
 | Fake ↔ real outbound adapter   | One storage contract, run against both the fake and the real JDBC adapter on Postgres                      |
 | Spring wiring                  | Wiring scenarios on the full application: the right beans, transactional proxies, data reaching the tables |
@@ -42,7 +42,7 @@ Rules that go with it:
 
 ## Alternatives considered
 
-- **Mock everything with `verify`:** fast, but tests pass when behavior is wrong and break on every
+- **Mock everything with `verify`:** fast, but tests pass when behaviour is wrong and break on every
   refactoring.
 - **Only end-to-end tests:** high confidence, slow, and failures don't point at the broken seam.
 
