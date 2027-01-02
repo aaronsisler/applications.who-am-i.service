@@ -55,9 +55,10 @@ class JdbcAppUserStore implements AppUserStore {
     }
   }
 
+  /** Through the database function in db/functions/appuser/R__app_user_find_by_id.sql. */
   @Override
   public Optional<AppUserView> findById(AppUserId id) {
-    return jdbc.sql("select %s from app_user where id = :id".formatted(COLUMNS))
+    return jdbc.sql("select * from app_user_find_by_id(:id)")
         .param("id", id.value())
         .query(JdbcAppUserStore::toView)
         .optional();

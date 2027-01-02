@@ -30,6 +30,11 @@ spring:
   flyway:
     # Flyway creates this schema if missing and keeps its history table in it
     schemas: "${application.persistence.schema}"
+    # Tables are versioned migrations (V__); functions are repeatable ones (R__) in their own
+    # folder, one per module. See database/README.md.
+    locations:
+      - "classpath:db/migration"
+      - "classpath:db/functions"
   main:
     banner-mode: "off"
   web:
