@@ -15,6 +15,9 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 The base application: it starts, connects to Postgres, and reports on itself. It has no business
 features yet.
 
+The same baseline was first released as `v0.0.1`, because its pull request title had no `#major`;
+`v1.0.0` declares it as the first stable version.
+
 ### Added
 
 - `GET /actuator/health` reports whether the application is up.

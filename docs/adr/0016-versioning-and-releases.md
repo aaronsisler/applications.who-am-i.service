@@ -3,7 +3,7 @@
 - **Status:** Accepted
 - **Date:** 2026-11-05
 - **Amended:** 2026-11-10 (adopted tag-based releases; was Proposed)
-- **Amended:** 2027-01-01 (no deployment yet; releases stop at the GitHub Release)
+- **Amended:** 2027-01-01 (no deployment yet; releases stop at the GitHub Release; first tags)
 
 ## Context
 
@@ -56,7 +56,9 @@ flowchart LR
   generated notes, and deploys. Releases never run in parallel.
 - A tag is created only after the build and tests pass.
 - The running service reports its version at `/actuator/info` (through `build-info`).
-- The first release tag, `v0.5.0`, was created by hand as the starting point.
+- The 0.x tags from before releases were automated (up to `v0.5.0`) were never pushed to GitHub,
+  so the first automated release started from nothing and became `v0.0.1`. `v1.0.0` then declared
+  that baseline stable.
 - **Deployment is not set up yet.** Until the service and its database are ready to run anywhere,
   a release ends with the tag and the GitHub Release; `release.yaml` has no deploy step. Adding one
   is the only change needed to deploy every release.
