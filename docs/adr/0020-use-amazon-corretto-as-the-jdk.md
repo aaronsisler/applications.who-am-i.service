@@ -25,7 +25,7 @@ Options considered:
 
 |        Option         |                                                                 Notes                                                                  |
 |-----------------------|----------------------------------------------------------------------------------------------------------------------------------------|
-| Oracle JDK            | Production use falls under Oracle's licence terms, which have changed several times. Needs legal review we'd rather avoid.             |
+| Oracle JDK            | Production use falls under Oracle's license terms, which have changed several times. Needs legal review we'd rather avoid.             |
 | Oracle OpenJDK builds | Free, but only updated for six months per release. No LTS updates.                                                                     |
 | Eclipse Temurin       | Free, TCK-certified, LTS, widely used. A strong alternative.                                                                           |
 | Amazon Corretto       | Free, TCK-certified, LTS with quarterly updates, multi-platform (incl. aarch64 macOS), official container images, available in SDKMAN. |
@@ -55,7 +55,7 @@ normal dependency maintenance.
 
 ### Positive
 
-- No licensing cost and no licence-compliance review needed.
+- No licensing cost and no license-compliance review needed.
 - LTS updates for Java 25, published on a predictable quarterly schedule.
 - The same distribution on every developer machine, in CI and in production, which cuts out a
   whole class of environment differences.
