@@ -1,7 +1,5 @@
 Feature: The app-user HTTP API
-  Clients create and retrieve app users over HTTP. These scenarios check only how HTTP requests
-  become use case calls and how their results become responses; the use cases are stand-ins here,
-  and the rules themselves are checked in features/appuser/acceptance.
+  How HTTP requests become use case calls and responses, with the use cases stubbed.
 
   Rule: Creating an app user answers 201 and says where to find it
 

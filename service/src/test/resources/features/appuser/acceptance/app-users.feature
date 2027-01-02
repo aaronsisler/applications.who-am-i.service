@@ -1,6 +1,6 @@
 Feature: App users
-  People are registered as app users and can be looked up again by the id they were given.
-  Scenarios tagged @e2e also run over HTTP against the full application and Postgres.
+  People register as app users and can be looked up by their id.
+  Scenarios tagged @e2e also run over HTTP against the full application.
 
   Background:
     Given the time is "2027-01-01T10:00:00Z"

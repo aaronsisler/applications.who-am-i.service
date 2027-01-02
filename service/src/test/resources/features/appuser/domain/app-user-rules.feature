@@ -1,6 +1,5 @@
 Feature: App user rules
-  An app user is a person who uses the application. Each app user has an email address,
-  a first name and a last name, and these rules decide which details are accepted.
+  The rules an app user's email address and names must follow.
 
   Rule: An email address is kept in lowercase, so the same address can't belong to two app users
 

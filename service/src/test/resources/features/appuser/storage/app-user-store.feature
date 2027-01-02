@@ -1,7 +1,6 @@
 @storage
 Feature: Storing app users
-  The application keeps app users in a store. These scenarios run against the in-memory store
-  that the fast scenarios use, and against Postgres, so both are known to behave the same.
+  Runs against both the in-memory store and Postgres, so the two behave the same.
 
   Scenario: A saved app user can be found by their id
     When the app user "0195f8a0-0000-7000-8000-000000000001" is saved at "2027-01-01T10:00:00.123456Z" with:

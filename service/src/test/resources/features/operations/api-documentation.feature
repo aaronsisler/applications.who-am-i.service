@@ -1,6 +1,5 @@
 Feature: API documentation
-  Developers browse the API in Swagger UI. The short address /swagger
-  leads them there.
+  Developers browse the API in Swagger UI, reached through /swagger.
 
   Scenario: The short address leads to Swagger UI
     When a client requests "/swagger"

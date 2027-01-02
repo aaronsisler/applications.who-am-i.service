@@ -1,8 +1,6 @@
 @wiring
 Feature: App users reach the database
-  In the running application, creating an app user writes a row to the app_user table.
-  These scenarios read the table itself, because reading back through the application would
-  also pass if it were using an in-memory store by mistake.
+  Reads the app_user table directly, so an in-memory store wired by mistake would fail.
 
   Scenario: A created app user is written to the app_user table
     Given the time is "2027-01-01T10:00:00Z"
